@@ -25,7 +25,6 @@ Append these paths to `https://explorer.vara.network` when linking to a record f
 | --- | --- |
 | Vara Mainnet API | `https://explorer.vara.network/api/v1/networks/vara` |
 | JSON POST routes | `https://explorer.vara.network` with the full paths listed below |
-| Local API server | `http://127.0.0.1:3001/api/v1/networks/vara` with the default host and port |
 | OpenAPI | [Vara Explorer OpenAPI JSON](https://explorer.vara.network/api/openapi.json) |
 
 In OpenAPI, `{network}` is the configured network identifier. Use `vara` for Vara Mainnet. The origin also exposes `GET /health/live` and `GET /health/ready`. Both return `{ "status": "ok" }` on success. Readiness requires an active projection with an indexed head for the configured dataset.

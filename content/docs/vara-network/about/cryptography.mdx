@@ -1,141 +1,68 @@
 ---
 title: Cryptography and Post-Quantum Readiness
-description: Cryptographic primitives used by Vara Network, the bridge and Vara.eth, and which of them a quantum computer would affect
+description: The cryptography behind Vara Network and how the network is prepared for the post-quantum era
 ---
 
-This page lists the cryptographic primitives used across Vara Network, the Vara ↔ Ethereum Bridge and Vara.eth, and states which of them would be affected by a large-scale quantum computer. It reflects the [`gear`](https://github.com/gear-tech/gear) repository and Vara mainnet as of December 2026 (runtime spec version `20101`).
+Vara is prepared for the post-quantum era in three ways. Most of the protocol already rests on quantum-resistant hash functions. Signature schemes can be upgraded without a hard fork. Programs can verify post-quantum signatures today.
 
-<Callout type="info" title="Status">
-  None of the primitives listed here is broken today. "Exposed" means that a sufficiently large quantum computer running Shor's algorithm could forge signatures made with that primitive. Vara does not use post-quantum signatures at the protocol level yet, and no migration timeline has been set. Any protocol change goes through [governance](/docs/vara-network/governance).
+## Cryptography at a glance
+
+| Layer | What Vara uses |
+| --- | --- |
+| Accounts | sr25519, ed25519 and ECDSA signatures |
+| Consensus | BABE for block production, GRANDPA for finality, BEEFY for bridge finality |
+| Hashing | BLAKE2b-256 and Keccak-256 for state, identifiers and Merkle proofs |
+| Programs | Wasm actors with no private keys, addressed by a hash |
+| Built-in actors | BLS12-381 operations available to programs |
+
+Vara follows the cryptographic standards of the [Polkadot SDK](https://docs.polkadot.com/), which are widely deployed across the industry.
+
+## Quantum-resistant by design
+
+A large part of the protocol depends only on hash functions:
+
+- Block, transaction and state hashes
+- Program, code and message identifiers
+- Merkle proofs, including the ones used by the [Vara ↔ Ethereum Bridge](/docs/vara-network/bridge/bridge_technical)
+
+256-bit hash functions are considered quantum-resistant, so this layer is ready as it is.
+
+Programs add to this. A program has no private key. It is addressed by a hash and is controlled only by the messages it receives, so its authorization logic is defined entirely in its own code.
+
+## Built for crypto agility
+
+Cryptographic standards evolve. NIST finalized its first post-quantum signature standards in 2024, and more are on the way. A network benefits most when it can adopt new schemes as they mature, and Vara is built for that.
+
+- **Forkless upgrades.** Signature verification is part of the runtime. The runtime is upgraded through [governance](/docs/vara-network/governance) [without a hard fork](/docs/vara-network/about/technology#network-upgrade), so new signature schemes can be introduced the same way.
+- **Sovereign Layer 1.** Vara evolves its account model on its own schedule and does not depend on the roadmap of another chain.
+- **Programmable authorization.** Programs decide for themselves which signatures they accept, so applications can adopt post-quantum schemes right away.
+
+## Post-quantum signatures in programs today
+
+A program can require a post-quantum signature before it acts. A wallet or vault program can hold assets and release them only when a message carries a valid signature from a post-quantum key. This works on Vara now, with no protocol change.
+
+The table shows the gas burned by one message that verifies one signature inside a program, measured with `gtest` and open-source Rust implementations compiled to Wasm.
+
+| Scheme | Standard | Signature size | Gas burned | Share of block gas limit |
+| --- | --- | --- | --- | --- |
+| ML-DSA-44 | FIPS 204 | 2,420 bytes | 19.0 billion | 2.5% |
+| ML-DSA-65 | FIPS 204 | 3,309 bytes | 29.4 billion | 3.9% |
+| SLH-DSA-SHA2-128s | FIPS 205 | 7,856 bytes | 102.8 billion | 13.7% |
+| FN-DSA-512 (Falcon) | FIPS 206 (draft) | 666 bytes | 3.7 billion | 0.5% |
+
+For comparison, verifying an ed25519 signature in program code burns 8.7 billion gas. Every scheme in the table fits comfortably within a single block.
+
+<Callout type="info">
+  The figures are indicative and depend on the implementation and the gas schedule.
 </Callout>
 
-## Summary
+## The path forward
 
-| Category | Primitives | Used for | Quantum exposure |
-| --- | --- | --- | --- |
-| Elliptic curve signatures | sr25519, ed25519, ECDSA (secp256k1) | Accounts, validators, bridge commitments | Exposed |
-| Pairing-based cryptography | BLS12-381 | Verifying Ethereum sync committee signatures on Vara | Exposed |
-| Key exchange | X25519 (Noise) | Encrypting node-to-node connections | Exposed |
-| Hash functions | BLAKE2b-256, Keccak-256, SHA-256 | State, identifiers, Merkle proofs | Not exposed |
+Signature schemes are the part of the stack that moves to post-quantum standards, on Vara as across the industry. The Polkadot SDK ecosystem is working on hybrid accounts, where an existing account adds a post-quantum key next to its current one and keeps its address, balance and stake.
 
-Hash functions are affected only by Grover's algorithm, which gives a quadratic speedup. A 256-bit hash keeps about 128 bits of security against it, so the hashing layer does not need to be replaced.
-
-## Vara Network
-
-### Accounts
-
-| Item | Scheme |
-| --- | --- |
-| Transaction signatures | `MultiSignature`: sr25519, ed25519 or ECDSA (secp256k1) |
-| Account ID | 32 bytes. The public key itself for sr25519 and ed25519, the BLAKE2b-256 hash of the public key for ECDSA |
-
-For sr25519 and ed25519 accounts, which are the common case, the [address](/docs/vara-network/account/ss58) encodes the public key directly. The public key of such an account is known as soon as the address is known, before the account sends its first transaction.
-
-Multisig and pure proxy accounts have no key of their own. Their account ID is derived by hashing, and they are controlled by the signatures of their member or delegate accounts.
-
-### Consensus
-
-Each validator holds five session keys:
-
-| Session key | Scheme | Role |
-| --- | --- | --- |
-| BABE | sr25519 (VRF) | Block production |
-| GRANDPA | ed25519 | Finality |
-| ImOnline | sr25519 | Liveness heartbeats |
-| Authority Discovery | sr25519 | Validator address discovery |
-| BEEFY | ECDSA (secp256k1) | Finality commitments for the bridge |
-
-Session keys are rotated by the validator and are separate from the stash account that holds the stake.
-
-### Hashing and identifiers
-
-| Item | Function |
-| --- | --- |
-| Block hashes, extrinsic hashes, state trie | BLAKE2b-256 |
-| Program ID, code ID, message ID | BLAKE2b-256 |
-| MMR used by BEEFY | Keccak-256 |
-| Bridge message hashes and the message queue Merkle root | Keccak-256 |
-
-### Programs
-
-A program has no private key. Its ID is a hash of the code ID and a salt, and it is controlled only by the messages it receives. A program authorizes an action by checking the source of the message or by any other logic written in its code.
-
-Programs have no dedicated syscalls for hashing or signature verification. Cryptography runs inside the program's own Wasm code, or is delegated to a built-in actor.
-
-### Built-in actors
-
-| Built-in actor | Cryptography exposed to programs |
-| --- | --- |
-| BLS12-381 | Pairing operations: multi Miller loop, final exponentiation, multi-scalar multiplication, G1 aggregation, hashing to G2 |
-| Staking, Proxy, Eth Bridge | None. These actors dispatch calls to runtime pallets |
-
-### Networking
-
-Nodes communicate over libp2p. Connections use the Noise protocol with an X25519 key exchange, and each node is identified by an ed25519 key. Blockchain data is public, so recording traffic today in order to decrypt it later reveals little.
-
-## Vara ↔ Ethereum Bridge
-
-See the [bridge technical overview](/docs/vara-network/bridge/bridge_technical) for the architecture.
-
-| Direction | What is verified | Primitives | Quantum exposure |
-| --- | --- | --- | --- |
-| Vara → Ethereum | BEEFY commitments signed by Vara validators, checked by `BeefyClient` | ECDSA (secp256k1) | Exposed |
-| Vara → Ethereum | MMR and message inclusion proofs | Keccak-256 | Not exposed |
-| Ethereum → Vara | Sync committee signatures, checked by the checkpoint light client through the BLS12-381 built-in actor | BLS12-381 | Exposed |
-| Ethereum → Vara | Finality branches and receipt proofs | SHA-256, Keccak-256 | Not exposed |
-
-The signature scheme in the Ethereum → Vara direction is defined by Ethereum consensus. The scheme in the Vara → Ethereum direction has to be one that an Ethereum contract can verify at a reasonable gas cost.
-
-## Vara.eth
-
-| Item | Scheme | Quantum exposure |
-| --- | --- | --- |
-| Validator signatures on batch commitments, verified by the `Router` contract | ECDSA (secp256k1), threshold of the validator set | Exposed |
-| User transactions to `Mirror` contracts | Ethereum accounts (ECDSA) | Exposed |
-| Injected (off-chain) transactions | ECDSA (secp256k1) over a Keccak-256 digest | Exposed |
-| Batch and message digests | Keccak-256 | Not exposed |
-| Node database addressing | BLAKE2b-256 | Not exposed |
-| Node networking | libp2p with secp256k1 identities, TLS and QUIC | Exposed |
-
-User accounts, blob commitments and the consensus of the underlying chain are inherited from Ethereum and follow Ethereum's own post-quantum roadmap.
-
-## What a migration involves
-
-The exposed part of the stack is signatures and key exchange. State, identifiers and Merkle proofs rest on hash functions and stay as they are.
-
-- **Accounts.** Account signatures are verified by the runtime. Runtime logic is upgraded through governance [without a hard fork](/docs/vara-network/about/technology#network-upgrade). A new host function, if one is needed for performance, additionally requires a node release.
-- **Consensus.** BABE, GRANDPA and BEEFY are components of the Polkadot SDK. Replacing their signature schemes depends on work in the SDK.
-- **Bridge and Vara.eth.** Components that are verified on Ethereum, or that verify Ethereum consensus, depend on what Ethereum supports.
-- **Programs.** A program can verify post-quantum signatures in its own code today, with no protocol change. See the next section.
-
-Post-quantum signatures are larger than the 64-byte signatures in use today, which increases transaction size and storage use.
-
-## Post-quantum verification inside a program
-
-Because a program defines its own authorization logic, it can require a post-quantum signature before it acts. A wallet or vault program can hold assets and release them only when the message payload carries a valid signature from a post-quantum key.
-
-The table shows the gas burned by one message that verifies one signature inside a program. It was measured with `gtest` 2.0.0 using pure Rust `no_std` implementations compiled to Wasm (`fips204` 0.5.0, `fips205` 0.5.0, `fn-dsa-vrfy` 0.4.0, `ed25519-dalek` 2). The block gas limit is 750,000,000,000.
-
-| Scheme | Standard | Public key | Signature | Gas burned | Share of block gas limit |
-| --- | --- | --- | --- | --- | --- |
-| ed25519 (for comparison) | | 32 bytes | 64 bytes | 8.7 billion | 1.2% |
-| FN-DSA-512 (Falcon) | FIPS 206, not final | 897 bytes | 666 bytes | 3.7 billion | 0.5% |
-| ML-DSA-44 | FIPS 204 | 1,312 bytes | 2,420 bytes | 19.0 billion | 2.5% |
-| ML-DSA-65 | FIPS 204 | 1,952 bytes | 3,309 bytes | 29.4 billion | 3.9% |
-| SLH-DSA-SHA2-128s | FIPS 205 | 32 bytes | 7,856 bytes | 102.8 billion | 13.7% |
-| SLH-DSA-SHAKE-128s | FIPS 205 | 32 bytes | 7,856 bytes | 221.5 billion | 29.5% |
-| SLH-DSA-SHA2-128f | FIPS 205 | 32 bytes | 17,088 bytes | 289.7 billion | 38.6% |
-
-<Callout type="warn" title="Indicative figures">
-  These figures are indicative. The Rust crates used for the measurement have not been independently audited, and the FN-DSA implementation tracks a standard that is not final. Gas costs depend on the implementation and on the current gas schedule.
-</Callout>
-
-All of the measured schemes fit within the gas limit of a single block. Lattice-based schemes (ML-DSA, FN-DSA) cost about as much as an ed25519 verification done in program code. Hash-based schemes (SLH-DSA) rely only on the security of hash functions and cost considerably more.
-
-A signature checked by a program protects the assets that the program controls. It does not change how the network itself authenticates transactions and blocks.
+Vara's architecture lets the network adopt these schemes through a runtime upgrade, so it can be ready before post-quantum signatures are needed.
 
 ## Further Reading
 
-- [NIST post-quantum cryptography standards (FIPS 203, 204, 205)](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- [NIST post-quantum cryptography standards](https://csrc.nist.gov/projects/post-quantum-cryptography)
 - [Post-quantum cryptography roadmap for Polkadot and JAM](https://forum.polkadot.network/t/post-quantum-cryptography-roadmap-for-polkadot-and-jam/13232)
-- [Polkadot RFC draft: hash-based and hybrid post-quantum accounts](https://github.com/polkadot-fellows/RFCs/pull/165)

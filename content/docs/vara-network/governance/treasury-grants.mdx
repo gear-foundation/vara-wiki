@@ -1,0 +1,153 @@
+---
+title: How to Request a Treasury Grant
+description: A step-by-step guide to requesting a grant from the Vara community treasury, from the idea to the payout.
+---
+
+The Vara community treasury funds work that helps the network grow. Anyone can request funding. VARA holders decide on every request by public referendum, and an approved grant is paid on-chain in VARA.
+
+This guide covers the whole path, from the idea to the payout.
+
+## Before you start
+
+You need four things:
+
+- **A Vara wallet in a browser extension.** SubWallet, Talisman, and the Polkadot.js extension are supported.
+- **A Vara address that receives the grant.** It can be different from the account that submits the request.
+- **VARA for deposits and fees.** See [Deposits](#deposits) below.
+- **A clear plan.** Who is on the team, what the funds are for, which milestones you commit to, and how you report progress.
+
+It helps to share the idea with the community first. Feedback collected before the vote makes the request stronger, and you can add a link to that discussion in the request.
+
+## How much you can request
+
+Requests are made and paid in VARA. The amount decides the track. Each track has its own size limit, deposit, and level of community support.
+
+| Request size | Track | Decision deposit | Support needed | Confirmation |
+|---|---|---|---|---|
+| Up to 500,000 VARA | Small Spender | 15,000 VARA | 0.01% | 12 hours |
+| Up to 10,000,000 VARA | Medium Spender | 30,000 VARA | 0.1% | 24 hours |
+| Up to 50,000,000 VARA | Big Spender | 60,000 VARA | 0.5% | 48 hours |
+| Up to 100,000,000 VARA | Treasurer | 150,000 VARA | 1% | 48 hours |
+
+- **Support** is the share of all VARA in circulation that voted Aye or Abstain on the request. The form shows the exact number of VARA for your request.
+- **Confirmation** is how long a request must keep passing before it is approved.
+- Very small requests, up to 5,000 VARA, go to the tipper tracks, which have smaller deposits.
+- Project grants are expected to stay within about $10,000. The form shows a notice above that level.
+- Infrastructure requests always use the Treasurer track.
+
+A smaller request needs less support, so a focused first request is easier to pass.
+
+## Step 1. Prepare the request
+
+Write these parts in advance. Each text field holds up to 1,200 characters.
+
+| Field | What to write |
+|---|---|
+| Title | One line, up to 120 characters. Say what will be delivered. |
+| Team | Who you are, what you have built before, how to reach you. |
+| Use of funds | What the money pays for, with a simple budget. |
+| Milestones | What will be delivered and when. |
+| Reporting | How and where you will show progress. |
+| Discussion link | Optional. A link to the community discussion of the idea. |
+
+## Step 2. Fill in the form
+
+1. Open the [treasury page](https://opengov.vara.network/treasury) and select **Request funding**.
+2. Choose the application type: **Project grant** or **Infrastructure**.
+3. Enter the amount in VARA or in USD. A USD amount is converted to VARA at the current CoinGecko price. The on-chain request is always fixed in VARA.
+4. Enter the Vara address that receives the grant.
+5. Check the track. It is selected automatically from the amount, together with its deposit and time periods.
+6. Add the title and the texts from Step 1.
+
+## Step 3. Review and sign
+
+The review step shows the amount, the recipient, the track, the support needed, and the costs.
+
+1. Connect your wallet.
+2. Select **Sign & submit**.
+3. Approve the requests in your wallet one by one. There are up to five. They register the request on-chain, submit the referendum, and save the title and description.
+4. Wait until each step is finalized. Keep the page open.
+
+When it is done, the page shows the number of your referendum.
+
+The amount and the recipient are now fixed on-chain and cannot be changed. The title and description can still be edited by the account that submitted the request. Voters always see the amount and recipient that will actually be paid.
+
+## Step 4. Place the decision deposit
+
+Voting starts only after the decision deposit is placed.
+
+1. Open your referendum page.
+2. Select **Place decision deposit** and sign.
+
+Any account can place this deposit, for example a supporter of your project. After that there is a preparation period of about 4 hours, and then voting opens.
+
+If nobody places the deposit within 14 days, the referendum times out.
+
+Each track decides a limited number of requests at the same time. If the track is full, a request waits in the queue until a slot is free.
+
+## Step 5. The community votes
+
+Voting is open for up to 14 days. Any VARA holder can vote Aye, Nay, or Abstain. Staked VARA can vote too.
+
+A request is approved when both conditions hold for the whole confirmation period:
+
+- more than half of the votes are Aye,
+- support is at or above the level for the track.
+
+A request can be approved before day 14 if it gets enough support early.
+
+What helps during the vote:
+
+- Share the link to your referendum in the Vara community channels.
+- Answer questions in the comments on the referendum page.
+- Keep the description up to date.
+
+## Step 6. Receive the grant
+
+1. After approval there is a 24-hour delay, and then the grant is recorded on-chain as an approved spend.
+2. Most treasury funds are staked. The amount for your grant is unstaked first, which takes about 7 days on Vara.
+3. The referendum page shows the payout status. When it says **Ready for payout**, the grant can be paid.
+4. The payout can arrive automatically. The recipient can also connect the receiving account and select **Claim payout**.
+
+An approved grant stays available for about 30 days. After that it expires, and a new referendum is needed.
+
+## Deposits
+
+| Deposit | Amount | When it is returned |
+|---|---|---|
+| Submission deposit | 1,500 VARA | When the request is approved |
+| Decision deposit | By track, see the table above | After the referendum ends, whatever the result |
+| Preimage deposits | By text size, shown before signing | When the stored data is removed from the chain |
+
+The submission deposit is not returned if the request is rejected or times out. Deposits are also lost if governance stops a referendum as harmful.
+
+Deposits are returned by a transaction that any account can send: `referenda.refundSubmissionDeposit` or `referenda.refundDecisionDeposit`, with the number of the referendum. The funds go back to the account that paid them.
+
+## Timeline at a glance
+
+| Stage | Time |
+|---|---|
+| Preparation after the decision deposit | About 4 hours |
+| Voting | Up to 14 days |
+| Delay after approval | 24 hours |
+| Unstaking | About 7 days |
+| Payout window | About 30 days |
+
+All periods are counted in blocks, so real dates can shift a little.
+
+## Common questions
+
+**Who can apply?**
+Anyone: a team, a company, or one person.
+
+**Can the grant go to a different address than mine?**
+Yes. The recipient address is set in the form and can be any Vara address.
+
+**Can I change the amount after submitting?**
+No. The amount and the recipient are fixed on-chain. To change them, submit a new request.
+
+**What if my request is rejected?**
+You can improve it and submit a new one at any time.
+
+**Where can I see the treasury?**
+The [treasury page](https://opengov.vara.network/treasury) shows the balance, the staked amount, and every approved grant. All requests are listed on the [referenda page](https://opengov.vara.network/referenda).

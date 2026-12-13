@@ -48,6 +48,8 @@ The Track outlines the lifecycle of the proposal. It is independent of other pro
 
 Vara aims to keep barriers to entry low and allows anyone to start a referendum at any time. Anyone may also vote on these referenda, and there are no limits to the number of referenda that are open and able to be voted on at any one time.
 
+To request funding from the community treasury, follow the step-by-step guide: [How to Request a Treasury Grant](/docs/vara-network/governance/treasury-grants).
+
 In Gov2, the proposer is given the option to designate the specific Origin for their proposal's execution. Each Origin is linked to a distinct type of referendum class, with some classes having a single corresponding origin, while others consist of multiple Origins. Each class has its own Track, which serves as a pipeline for the proposal to progress through and is entirely separate from the tracks of other classes.
 
 |  ID |     Origin Track     |                                  Description                                  |                            Examples                            |
@@ -55,16 +57,16 @@ In Gov2, the proposer is given the option to designate the specific Origin for t
 |  0  | Root                 | Highest privilege                                                             | Forced runtime changes, changing the ideal validator count      |
 |  1  | Whitelisted Caller   | Root-level operations whitelisted by the Fellowship for a faster turnaround   | Runtime upgrades, adding validator slots, token burns           |
 |  10 | Staking Admin        | Staking-related interventions                                                 | Cancelling pending slashes                                      |
-|  11 | Treasurer            | Treasury management; spends of up to 50,000,000 VARA                          | Large treasury spends, rejecting treasury proposals             |
+|  11 | Treasurer            | Treasury management; spends of up to 100,000,000 VARA                         | Large treasury spends, rejecting treasury proposals             |
 |  12 | Fellowship Admin     | Managing the Fellowship                                                       | Inducting, promoting or demoting Fellowship members             |
 |  13 | General Admin        | For general on-chain decisions                                                | Managing identity registrars                                    |
 |  20 | Referendum Canceller | For cancellation of a referendum. Decision Deposit is refunded                | Wrongly constructed referendum                                  |
 |  21 | Referendum Killer    | For killing of bad/malicious referendum. Decision Deposit is slashed          | Malicious referendum                                            |
 |  30 | Small Tipper         | Treasury tips of up to 1,000 VARA                                             | Small community rewards                                         |
 |  31 | Big Tipper           | Treasury tips of up to 5,000 VARA                                             | Larger community rewards                                        |
-|  32 | Small Spender        | Treasury spends of up to 50,000 VARA                                          | Funding small community initiatives                             |
-|  33 | Medium Spender       | Treasury spends of up to 500,000 VARA                                         | Funding medium-sized community initiatives                      |
-|  34 | Big Spender          | Treasury spends of up to 5,000,000 VARA                                       | Funding large ecosystem programs                                |
+|  32 | Small Spender        | Treasury spends of up to 500,000 VARA                                         | Funding small community initiatives                             |
+|  33 | Medium Spender       | Treasury spends of up to 10,000,000 VARA                                      | Funding medium-sized community initiatives                      |
+|  34 | Big Spender          | Treasury spends of up to 50,000,000 VARA                                      | Funding large ecosystem programs                                |
 |  40 | Bridge Admin         | Administering the Vara ↔ Ethereum bridge                                      | Bridge governance operations                                    |
 |  41 | Bridge Pauser        | Emergency-pausing the Vara ↔ Ethereum bridge                                  | Halting the bridge in an emergency                              |
 
@@ -87,7 +89,7 @@ Each Track defines its own capacity (the maximum number of referenda that can be
 |  0  | Root                 |     1    |        15,000,000       |     2 hours    |     14 days     |      1 day     |         1 day        |
 |  1  | Whitelisted Caller   |    100   |        1,500,000        |   30 minutes   |     14 days     |   10 minutes   |      10 minutes      |
 |  10 | Staking Admin        |    10    |         750,000         |     2 hours    |     14 days     |     3 hours    |      10 minutes      |
-|  11 | Treasurer            |    10    |         150,000         |     2 hours    |     14 days     |     3 hours    |         1 day        |
+|  11 | Treasurer            |     1    |         150,000         |     2 hours    |     14 days     |     2 days     |         1 day        |
 |  12 | Fellowship Admin     |    10    |         750,000         |     2 hours    |     14 days     |     3 hours    |      10 minutes      |
 |  13 | General Admin        |    10    |         750,000         |     2 hours    |     14 days     |     3 hours    |      10 minutes      |
 |  20 | Referendum Canceller |   1,000  |        1,500,000        |     2 hours    |      7 days     |     3 hours    |      10 minutes      |
@@ -95,8 +97,8 @@ Each Track defines its own capacity (the maximum number of referenda that can be
 |  30 | Small Tipper         |    200   |           150           |    1 minute    |      7 days     |   10 minutes   |       1 minute       |
 |  31 | Big Tipper           |    100   |          1,500          |   10 minutes   |      7 days     |     1 hour     |      10 minutes      |
 |  32 | Small Spender        |    50    |          15,000         |     4 hours    |     14 days     |    12 hours    |         1 day        |
-|  33 | Medium Spender       |    50    |          30,000         |     4 hours    |     14 days     |      1 day     |         1 day        |
-|  34 | Big Spender          |    50    |          60,000         |     4 hours    |     14 days     |     2 days     |         1 day        |
+|  33 | Medium Spender       |     5    |          30,000         |     4 hours    |     14 days     |      1 day     |         1 day        |
+|  34 | Big Spender          |     3    |          60,000         |     4 hours    |     14 days     |     2 days     |         1 day        |
 |  40 | Bridge Admin         |     3    |        15,000,000       |     4 hours    |     14 days     |     6 hours    |        1 hour        |
 |  41 | Bridge Pauser        |     5    |        3,750,000        |    3 minutes   |     12 hours    |     1 block    |        1 block       |
 
